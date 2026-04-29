@@ -1,0 +1,68 @@
+{
+  "total_trades_analyzed": 0,
+  "last_learn_iteration": 10,
+  "performance": {
+    "EMA Crossover": {
+      "name": "EMA Crossover",
+      "total_trades": 0,
+      "winning_trades": 0,
+      "losing_trades": 0,
+      "win_rate": 0,
+      "total_pnl": 0.0,
+      "avg_pnl": 0.0,
+      "avg_hold_time": 0.0,
+      "streak": 0,
+      "ema_score": 50.0
+    },
+    "RSI Mean Reversion": {
+      "name": "RSI Mean Reversion",
+      "total_trades": 0,
+      "winning_trades": 0,
+      "losing_trades": 0,
+      "win_rate": 0,
+      "total_pnl": 0.0,
+      "avg_pnl": 0.0,
+      "avg_hold_time": 0.0,
+      "streak": 0,
+      "ema_score": 50.0
+    },
+    "MACD Momentum": {
+      "name": "MACD Momentum",
+      "total_trades": 0,
+      "winning_trades": 0,
+      "losing_trades": 0,
+      "win_rate": 0,
+      "total_pnl": 0.0,
+      "avg_pnl": 0.0,
+      "avg_hold_time": 0.0,
+      "streak": 0,
+      "ema_score": 50.0
+    },
+    "Bollinger Breakout": {
+      "name": "Bollinger Breakout",
+      "total_trades": 0,
+      "winning_trades": 0,
+      "losing_trades": 0,
+      "win_rate": 0,
+      "total_pnl": 0.0,
+      "avg_pnl": 0.0,
+      "avg_hold_time": 0.0,
+      "streak": 0,
+      "ema_score": 50.0
+    }
+  },
+  "regime": {
+    "label": "trending_down",
+    "confidence": 1.0,
+    "avg_volatility": 0.0008,
+    "trend_strength": -1.0,
+    "description": "Markets are trending downward with EMA alignment"
+  },
+  "strategy_scores": {
+    "EMA Crossover": 24.263825444285594,
+    "RSI Mean Reversion": 24.78100406197507,
+    "MACD Momentum": 24.54177951725225,
+    "Bollinger Breakout": 24.602570227377072
+  },
+  "saved_at": 1777491489.960347
+}

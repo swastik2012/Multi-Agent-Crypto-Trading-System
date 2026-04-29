@@ -65,6 +65,9 @@ class DashboardState:
         self.news_feed: List[dict] = []
         self.news_sources: dict = {}
 
+        # Learning
+        self.learning: dict = {}
+
         # WebSocket subscribers
         self._ws_connections: List = []
 
@@ -82,6 +85,7 @@ class DashboardState:
         sentiment: Dict = None,
         news_feed: List[dict] = None,
         news_sources: dict = None,
+        learning: dict = None,
     ) -> None:
         """Update dashboard state (called by orchestrator)."""
         with self._data_lock:
@@ -109,6 +113,8 @@ class DashboardState:
                 self.news_feed = news_feed
             if news_sources is not None:
                 self.news_sources = news_sources
+            if learning is not None:
+                self.learning = learning
             self.last_update = time.time()
 
     def add_activity(self, agent: str, action: str, details: str = "") -> None:
@@ -150,6 +156,7 @@ class DashboardState:
                 "sentiment": self.sentiment,
                 "news_feed": self.news_feed[:20],
                 "news_sources": self.news_sources,
+                "learning": self.learning,
             }
 
     def register_ws(self, ws) -> None:

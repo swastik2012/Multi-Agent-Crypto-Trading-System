@@ -29,6 +29,7 @@ from data.storage import Storage
 from agents.market_data_agent import MarketDataAgent
 from agents.strategy_agent import StrategyAgent
 from agents.sentiment_agent import SentimentAgent
+from agents.learning_agent import LearningAgent
 from agents.orchestrator import MasterOrchestrator
 from core.paper_trading import PaperTradingEngine
 from core.portfolio import Portfolio
@@ -56,7 +57,7 @@ async def run_trading(args) -> None:
     setup_logging(LOGS_DIR, settings.log_level)
     log = logger.bind(name="main")
 
-    log.info("Starting MATIS v0.3.0 — Phase 3: Sentiment Analysis + News")
+    log.info("Starting MATIS v0.4.0 — Phase 4: Self-Learning + Regime Detection")
 
     # Override settings from args
     if args.interval:
@@ -120,12 +121,21 @@ async def run_trading(args) -> None:
         trade_cooldown_seconds=settings.trade_cooldown_seconds,
     )
 
+    # Initialize learning agent
+    learning_agent = LearningAgent(
+        strategies=strategies,
+        storage=storage,
+        state_file=str(settings.db_path.parent / "learning_state.json"),
+    )
+    await learning_agent.initialize()
+
     # Initialize orchestrator
     orchestrator = MasterOrchestrator(
         settings=settings,
         market_agent=market_agent,
         strategy_agent=strategy_agent,
         sentiment_agent=sentiment_agent,
+        learning_agent=learning_agent,
         paper_engine=paper_engine,
         portfolio=portfolio,
         risk_manager=risk_manager,

@@ -1,7 +1,7 @@
 """MATIS Master Orchestrator — The brain that coordinates all agents.
 
 Implements the agentic loop with multi-strategy support,
-sentiment analysis, and real-time dashboard updates.
+sentiment analysis, self-learning, and real-time dashboard updates.
 """
 
 import asyncio
@@ -19,6 +19,7 @@ from agents.base_agent import BaseAgent
 from agents.market_data_agent import MarketDataAgent, MarketSnapshot
 from agents.strategy_agent import StrategyAgent
 from agents.sentiment_agent import SentimentAgent
+from agents.learning_agent import LearningAgent
 from core.paper_trading import PaperTradingEngine
 from core.portfolio import Portfolio
 from core.risk_manager import RiskManager, RiskAssessment
@@ -41,6 +42,7 @@ class MasterOrchestrator:
         market_agent: MarketDataAgent,
         strategy_agent: StrategyAgent,
         sentiment_agent: SentimentAgent,
+        learning_agent: LearningAgent,
         paper_engine: PaperTradingEngine,
         portfolio: Portfolio,
         risk_manager: RiskManager,
@@ -50,6 +52,7 @@ class MasterOrchestrator:
         self.market_agent = market_agent
         self.strategy_agent = strategy_agent
         self.sentiment_agent = sentiment_agent
+        self.learning_agent = learning_agent
         self.paper_engine = paper_engine
         self.portfolio = portfolio
         self.risk_manager = risk_manager
@@ -165,6 +168,25 @@ class MasterOrchestrator:
             snapshot = self.portfolio.record_equity()
             await self.storage.store_portfolio_snapshot(snapshot)
 
+            # ── Step 7b: Learning agent ──────────────────────────────────
+            learning_result = await self.learning_agent.safe_execute({
+                "iteration": self._iteration,
+                "strategies": self.strategy_agent.strategies,
+                "trade_history": self.portfolio._trade_history,
+                "market_data": {
+                    sym: {
+                        "price": snap.current_price,
+                        "indicators": snap.indicators,
+                    } for sym, snap in snapshots.items()
+                },
+            })
+            if learning_result:
+                self.dash.add_activity("learning",
+                    f"Learning cycle complete — {self.learning_agent._total_trades_analyzed} trades analyzed")
+                regime = self.learning_agent._regime
+                self.dash.add_activity("learning",
+                    f"Market regime: {regime.label} (confidence: {regime.confidence:.0%})")
+
             # ── Step 8: Push to dashboard ────────────────────────────────
             self._update_dashboard_state(snapshots, ensemble_signals)
 
@@ -261,6 +283,7 @@ class MasterOrchestrator:
             sentiment=self.sentiment_agent.get_sentiments(),
             news_feed=self.sentiment_agent.get_news_feed(),
             news_sources=self.sentiment_agent.get_sources_info(),
+            learning=self.learning_agent.get_learning_data(),
         )
 
     # ── Trade Processing ─────────────────────────────────────────────────
@@ -456,6 +479,19 @@ class MasterOrchestrator:
                 sent_text.append("  ", style="dim")
             console.print(sent_text)
 
+        # Learning / Regime
+        regime = self.learning_agent._regime
+        if regime.label != "unknown":
+            learn_text = Text()
+            learn_text.append("🧠 Learning: ", style="bold")
+            regime_color = {
+                "trending_up": "green", "trending_down": "red",
+                "ranging": "yellow", "volatile": "magenta",
+            }.get(regime.label, "dim")
+            learn_text.append(f"Regime: {regime.label}", style=regime_color)
+            learn_text.append(f"  |  Trades analyzed: {self.learning_agent._total_trades_analyzed}", style="dim")
+            console.print(learn_text)
+
         console.print(
             f"\n[dim]Dashboard: http://localhost:8000 | Next in {self.settings.loop_interval_seconds}s | Ctrl+C to stop[/dim]"
         )
@@ -476,6 +512,9 @@ class MasterOrchestrator:
 
         self.dash.add_activity("system", "MATIS shutdown",
             f"Final value: ${self.portfolio.total_value:,.2f}")
+
+        # Save learning state
+        self.learning_agent._save_state()
 
         await self.market_agent.shutdown()
         await self.sentiment_agent.shutdown()

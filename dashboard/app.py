@@ -81,6 +81,11 @@ async def get_sentiment():
     }
 
 
+@app.get("/api/learning")
+async def get_learning():
+    return {"learning": state.learning}
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(ws: WebSocket):
     """WebSocket endpoint for real-time updates."""

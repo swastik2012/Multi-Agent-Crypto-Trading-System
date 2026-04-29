@@ -47,6 +47,10 @@ function updateDashboard(data) {
     if (data.agent_activity) updateActivity(data.agent_activity);
     if (data.risk_summary) updateRisk(data.risk_summary);
     if (data.trades) updateTrades(data.trades);
+    if (data.sentiment) updateSentiment(data.sentiment);
+    if (data.news_feed) updateNewsFeed(data.news_feed);
+    if (data.news_sources) updateSources(data.news_sources);
+    if (data.learning) updateLearning(data.learning);
     startCountdown();
 }
 
@@ -415,6 +419,193 @@ function drawEquityChart() {
     ctx.fillStyle = 'var(--text-dim)';
     ctx.font = '10px JetBrains Mono';
     ctx.fillText(`$${formatNum(endVal)}`, w - 80, 12);
+}
+
+// ── Sentiment ───────────────────────────────────────────────────────────────
+function updateSentiment(sentiment) {
+    const container = document.getElementById('sentimentBars');
+    const symbols = Object.keys(sentiment);
+
+    if (!symbols.length) {
+        container.innerHTML = '<div class="empty-state">Waiting for sentiment data...</div>';
+        return;
+    }
+
+    let totalArticles = 0;
+    symbols.forEach(s => totalArticles += (sentiment[s].news_count || 0));
+    document.getElementById('sentimentCount').textContent = `${totalArticles} articles analyzed`;
+
+    container.innerHTML = symbols.map(symbol => {
+        const s = sentiment[symbol];
+        const score = s.overall_score || 0;
+        const label = s.label || 'neutral';
+        const negWidth = Math.max(0, Math.min(50, (-score) * 50));
+        const posWidth = Math.max(0, Math.min(50, score * 50));
+        const scoreColor = label === 'bullish' ? 'var(--accent-green)' :
+                          label === 'bearish' ? 'var(--accent-red)' : 'var(--text-dim)';
+
+        return `
+            <div class="sentiment-bar-container">
+                <span class="sentiment-symbol">${symbol.replace('USDT', '')}</span>
+                <div class="sentiment-gauge">
+                    <div style="flex: 1; display: flex; justify-content: flex-end;">
+                        <div class="sentiment-gauge-neg" style="width: ${negWidth}%"></div>
+                    </div>
+                    <div class="sentiment-gauge-center"></div>
+                    <div style="flex: 1;">
+                        <div class="sentiment-gauge-pos" style="width: ${posWidth}%"></div>
+                    </div>
+                </div>
+                <span class="sentiment-label ${label}">${label}</span>
+                <span class="sentiment-score-badge" style="color: ${scoreColor}">${score >= 0 ? '+' : ''}${score.toFixed(2)}</span>
+            </div>`;
+    }).join('');
+}
+
+function updateNewsFeed(newsFeed) {
+    const container = document.getElementById('newsFeed');
+
+    if (!newsFeed || !newsFeed.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">📰</div>No news available</div>';
+        return;
+    }
+
+    container.innerHTML = newsFeed.slice(0, 15).map(item => {
+        const sentClass = (item.symbol_relevance && item.symbol_relevance.length) ? 'bullish' : 'neutral';
+        const source = item.source || 'Unknown';
+        const url = item.url || '#';
+        const title = item.title || '';
+        const symbols = (item.symbol_relevance || []).map(s => s.replace('USDT', '')).join(', ');
+
+        return `
+            <div class="news-item">
+                <div class="news-sentiment-dot ${sentClass}"></div>
+                <div class="news-content">
+                    <div class="news-title"><a href="${url}" target="_blank" rel="noopener">${escapeHtml(title)}</a></div>
+                    <div class="news-meta">${source}${symbols ? ' · ' + symbols : ''}</div>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function updateSources(sourcesData) {
+    const container = document.getElementById('dataSourcesList');
+    const sources = sourcesData.sources || [];
+
+    if (!sources.length) {
+        container.innerHTML = '<div class="empty-state"><div class="icon">🔗</div>No sources configured</div>';
+        return;
+    }
+
+    container.innerHTML = sources.map(s => {
+        const iconClass = s.type === 'API' ? 'api' : 'rss';
+        const icon = s.type === 'API' ? '🔌' : '📡';
+        const statusClass = s.status === 'active' ? 'active' : 'inactive';
+
+        return `
+            <div class="source-card">
+                <div class="source-icon ${iconClass}">${icon}</div>
+                <div class="source-info">
+                    <div class="source-name">${s.name}</div>
+                    <div class="source-desc">${s.description}</div>
+                </div>
+                <span class="source-status ${statusClass}">${s.status}</span>
+            </div>`;
+    }).join('');
+
+    // Methodology
+    const methodSection = document.getElementById('methodologySection');
+    const methodText = document.getElementById('methodologyText');
+    if (sourcesData.methodology) {
+        methodSection.style.display = 'block';
+        methodText.innerHTML = formatMethodology(sourcesData.methodology);
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ── Learning Engine ──────────────────────────────────────────────────────────
+function updateLearning(learning) {
+    // Status
+    const statusEl = document.getElementById('learningStatus');
+    statusEl.textContent = `${learning.total_trades_analyzed || 0} trades analyzed`;
+
+    // Regime
+    const regimeEl = document.getElementById('regimeDisplay');
+    const regime = learning.regime || {};
+    const regimeIcons = {
+        trending_up: '↑🟢', trending_down: '↓🔴',
+        ranging: '↔️🟡', volatile: '⚡🟣', unknown: '❓'
+    };
+    const regimeLabels = {
+        trending_up: 'Trending Up', trending_down: 'Trending Down',
+        ranging: 'Range-Bound', volatile: 'High Volatility', unknown: 'Analyzing...'
+    };
+
+    regimeEl.innerHTML = `
+        <div class="regime-badge ${regime.label || 'unknown'}">
+            <span style="font-size: 20px;">${regimeIcons[regime.label] || '❓'}</span>
+            <div>
+                <div>${regimeLabels[regime.label] || 'Unknown'}</div>
+                <div class="regime-detail">${regime.description || 'Analyzing market conditions...'}</div>
+            </div>
+            <span style="margin-left: auto; font-family: JetBrains Mono; font-size: 12px;">
+                ${regime.confidence ? (regime.confidence * 100).toFixed(0) + '% conf.' : ''}
+            </span>
+        </div>`;
+
+    // Strategy Performance
+    const perfEl = document.getElementById('strategyPerformance');
+    const perf = learning.performance || {};
+    const scores = learning.strategy_scores || {};
+    const perfKeys = Object.keys(perf);
+
+    if (!perfKeys.length) {
+        perfEl.innerHTML = '<div class="empty-state">Waiting for trades...</div>';
+    } else {
+        perfEl.innerHTML = perfKeys.map(name => {
+            const p = perf[name];
+            const score = scores[name] || 50;
+            const barColor = score >= 60 ? 'var(--accent-green)' :
+                            score >= 40 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+            const winRate = p.total_trades > 0 ? p.win_rate.toFixed(0) : '--';
+
+            return `
+                <div class="perf-row">
+                    <span class="perf-name">${name}</span>
+                    <div class="perf-bar-container">
+                        <div class="perf-bar" style="width: ${score}%; background: ${barColor};"></div>
+                    </div>
+                    <span class="perf-stats">${winRate}% | ${p.total_trades}t</span>
+                </div>`;
+        }).join('');
+    }
+
+    // Insights
+    const insightsEl = document.getElementById('insightsFeed');
+    const insights = learning.insights || [];
+
+    if (!insights.length) {
+        insightsEl.innerHTML = '<div class="empty-state"><div class="icon">💡</div>Insights will appear after trades...</div>';
+    } else {
+        const insightIcons = {
+            info: 'ℹ️', warning: '⚠️', action: '🔧'
+        };
+        insightsEl.innerHTML = insights.slice(0, 12).map(i => `
+            <div class="insight-item">
+                <div class="insight-icon ${i.severity}">${insightIcons[i.severity] || '💡'}</div>
+                <div class="insight-content">
+                    <div class="insight-title">${escapeHtml(i.title)}</div>
+                    <div class="insight-detail">${escapeHtml(i.detail)}</div>
+                </div>
+                <span class="insight-time">${i.time || ''}</span>
+            </div>`
+        ).join('');
+    }
 }
 
 // ── Utilities ───────────────────────────────────────────────────────────────
