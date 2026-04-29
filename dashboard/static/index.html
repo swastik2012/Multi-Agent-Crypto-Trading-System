@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MATIS - Multi-Agent Trading Intelligence System Dashboard">
+    <title>MATIS — Trading Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- ═══ Header ═══════════════════════════════════════════════════════════ -->
+<header class="header" id="header">
+    <div class="header-left">
+        <div class="logo"><span class="logo-icon">⚡</span> MATIS</div>
+        <span class="mode-badge paper" id="modeBadge">PAPER</span>
+    </div>
+    <div class="header-stats">
+        <div class="header-stat">
+            <span>Iteration</span>
+            <span class="value" id="iteration">0</span>
+        </div>
+        <div class="header-stat">
+            <span>Uptime</span>
+            <span class="value" id="uptime">0h 0m 0s</span>
+        </div>
+        <div class="header-stat">
+            <span>Next Update</span>
+            <span class="value" id="countdown">--s</span>
+        </div>
+        <div class="header-stat">
+            <div class="ws-status" id="wsStatus"></div>
+            <span id="wsLabel">Connecting...</span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ═══ Price Cards ══════════════════════════════════════════════════ -->
+    <section class="grid grid-3" id="priceCards" style="margin-bottom: 16px;">
+        <!-- Dynamically populated -->
+    </section>
+
+    <!-- ═══ Indicators + Portfolio Row ═══════════════════════════════════ -->
+    <section class="grid grid-2" style="margin-bottom: 16px;">
+
+        <!-- Indicators Panel -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">📊</span> Technical Indicators</div>
+                <div class="indicator-tabs" id="indicatorTabs">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+            <div class="indicator-grid" id="indicatorGrid">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+
+        <!-- Portfolio -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">💰</span> Portfolio</div>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Total Value</span>
+                <span class="metric-value large" id="totalValue">$10,000.00</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Cash Balance</span>
+                <span class="metric-value" id="cashBalance">$10,000.00</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Total P&L</span>
+                <span class="metric-value" id="totalPnl">$0.00</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Open Positions</span>
+                <span class="metric-value" id="openPositions">0/3</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Win Rate</span>
+                <span class="metric-value" id="winRate">--</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Total Trades</span>
+                <span class="metric-value" id="totalTrades">0</span>
+            </div>
+            <div class="chart-container" style="margin-top: 16px;">
+                <canvas id="equityChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Strategies + Agent Activity Row ══════════════════════════════ -->
+    <section class="grid grid-2" style="margin-bottom: 16px;">
+
+        <!-- Strategies -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🎯</span> Active Strategies</div>
+                <span style="font-size:12px; color: var(--text-dim);" id="strategyCount">0 strategies</span>
+            </div>
+            <div id="strategiesList" style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="empty-state">
+                    <div class="icon">🎯</div>
+                    Loading strategies...
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Activity -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🤖</span> Agent Activity</div>
+                <span style="font-size:12px; color: var(--text-dim);" id="activityCount">0 events</span>
+            </div>
+            <div class="activity-feed" id="activityFeed">
+                <div class="empty-state">
+                    <div class="icon">🤖</div>
+                    Waiting for agent activity...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Sentiment + News Feed Row ════════════════════════════════════ -->
+    <section class="grid grid-2" style="margin-bottom: 16px;">
+
+        <!-- Sentiment Analysis -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🧠</span> Market Sentiment</div>
+                <span style="font-size:12px; color: var(--text-dim);" id="sentimentCount">0 articles</span>
+            </div>
+            <div id="sentimentBars" style="margin-bottom: 12px;">
+                <!-- Per-symbol sentiment bars -->
+            </div>
+            <div class="card-header" style="margin-top: 8px;">
+                <div class="card-title" style="font-size: 12px;"><span class="icon">📰</span> Live News Feed</div>
+            </div>
+            <div class="activity-feed" id="newsFeed" style="max-height: 280px;">
+                <div class="empty-state">
+                    <div class="icon">📰</div>
+                    Fetching news...
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Sources + Methodology -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🔗</span> Data Sources & Methodology</div>
+            </div>
+            <div id="dataSourcesList" style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="empty-state">
+                    <div class="icon">🔗</div>
+                    Loading sources...
+                </div>
+            </div>
+            <div id="methodologySection" style="margin-top: 16px; display: none;">
+                <div class="card-header">
+                    <div class="card-title" style="font-size: 12px;"><span class="icon">📖</span> Methodology</div>
+                </div>
+                <div id="methodologyText" style="font-size: 12px; color: var(--text-secondary); line-height: 1.8;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Risk + Trades Row ════════════════════════════════════════════ -->
+    <section class="grid grid-2" style="margin-bottom: 16px;">
+
+        <!-- Risk Dashboard -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🛡️</span> Risk Management</div>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Daily P&L</span>
+                <span class="metric-value" id="dailyPnl">$0.00</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Daily Loss Limit</span>
+                <span class="metric-value" id="dailyLimit">$500.00</span>
+            </div>
+            <div style="margin-top: 8px;">
+                <span class="metric-label">Daily Risk Usage</span>
+                <div class="risk-bar">
+                    <div class="risk-bar-fill low" id="riskBar" style="width: 0%"></div>
+                </div>
+                <span style="font-size: 11px; color: var(--text-dim);" id="riskPct">0%</span>
+            </div>
+            <div class="metric-row" style="margin-top: 12px;">
+                <span class="metric-label">Positions Used</span>
+                <span class="metric-value" id="riskPositions">0/3</span>
+            </div>
+            <div id="cooldowns" style="margin-top: 8px;"></div>
+        </div>
+
+        <!-- Trade History -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">📋</span> Trade History</div>
+            </div>
+            <div style="max-height: 300px; overflow-y: auto;">
+                <table class="data-table" id="tradesTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Symbol</th>
+                            <th>Side</th>
+                            <th>Price</th>
+                            <th>P&L</th>
+                            <th>Strategy</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradesBody">
+                        <tr><td colspan="6" class="empty-state">No trades yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

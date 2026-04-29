@@ -1,0 +1,32 @@
+[
+  {
+    "symbol": "BTCUSDT",
+    "base": "BTC",
+    "quote": "USDT",
+    "min_qty": 0.00001,
+    "price_precision": 2,
+    "qty_precision": 5,
+    "coindcx_market": "BTCUSDT",
+    "enabled": true
+  },
+  {
+    "symbol": "ETHUSDT",
+    "base": "ETH",
+    "quote": "USDT",
+    "min_qty": 0.0001,
+    "price_precision": 2,
+    "qty_precision": 4,
+    "coindcx_market": "ETHUSDT",
+    "enabled": true
+  },
+  {
+    "symbol": "XRPUSDT",
+    "base": "XRP",
+    "quote": "USDT",
+    "min_qty": 0.1,
+    "price_precision": 4,
+    "qty_precision": 1,
+    "coindcx_market": "XRPUSDT",
+    "enabled": true
+  }
+]
