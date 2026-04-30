@@ -169,7 +169,7 @@ class Portfolio:
             "total_realized_pnl": sum(t["pnl"] for t in trades),
             "best_trade": max((t["pnl"] for t in trades), default=0),
             "worst_trade": min((t["pnl"] for t in trades), default=0),
-            "profit_factor": total_wins / total_losses if total_losses > 0 else float("inf"),
+            "profit_factor": total_wins / total_losses if total_losses > 0 else (999.0 if total_wins > 0 else 0.0),
             "avg_hold_time": sum(t.get("hold_time", 0) for t in trades) / len(trades) if trades else 0,
             "max_drawdown_pct": self._calc_max_drawdown(),
         }

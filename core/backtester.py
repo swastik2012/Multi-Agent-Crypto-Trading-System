@@ -167,7 +167,7 @@ class Backtester:
 
             total_wins = sum(t["pnl"] for t in wins) if wins else 0
             total_losses = abs(sum(t["pnl"] for t in losses)) if losses else 0
-            result.profit_factor = total_wins / total_losses if total_losses > 0 else float("inf")
+            result.profit_factor = total_wins / total_losses if total_losses > 0 else (999.0 if total_wins > 0 else 0.0)
 
             # Max drawdown
             peak = equity_curve[0]

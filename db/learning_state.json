@@ -52,17 +52,17 @@
     }
   },
   "regime": {
-    "label": "trending_down",
-    "confidence": 1.0,
-    "avg_volatility": 0.0008,
-    "trend_strength": -1.0,
-    "description": "Markets are trending downward with EMA alignment"
+    "label": "unknown",
+    "confidence": 0,
+    "avg_volatility": 0,
+    "trend_strength": 0,
+    "description": "Insufficient data"
   },
   "strategy_scores": {
-    "EMA Crossover": 24.263825444285594,
-    "RSI Mean Reversion": 24.78100406197507,
-    "MACD Momentum": 24.54177951725225,
-    "Bollinger Breakout": 24.602570227377072
+    "EMA Crossover": 24.333909699226933,
+    "RSI Mean Reversion": 99.94005994005994,
+    "MACD Momentum": 99.91892683991198,
+    "Bollinger Breakout": 24.891804898398295
   },
-  "saved_at": 1777491489.960347
+  "saved_at": 1777576421.970651
 }
