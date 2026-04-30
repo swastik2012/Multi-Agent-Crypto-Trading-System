@@ -31,6 +31,7 @@ from agents.strategy_agent import StrategyAgent
 from agents.sentiment_agent import SentimentAgent
 from agents.learning_agent import LearningAgent
 from agents.orchestrator import MasterOrchestrator
+from core.ml_strategy import MLPredictionStrategy
 from core.paper_trading import PaperTradingEngine
 from core.portfolio import Portfolio
 from core.risk_manager import RiskManager
@@ -57,7 +58,7 @@ async def run_trading(args) -> None:
     setup_logging(LOGS_DIR, settings.log_level)
     log = logger.bind(name="main")
 
-    log.info("Starting MATIS v0.4.0 — Phase 4: Self-Learning + Regime Detection")
+    log.info("Starting MATIS v0.5.0 — Phase 5: Fresh News + 8 Strategies + ML XGBoost")
 
     # Override settings from args
     if args.interval:
@@ -94,6 +95,12 @@ async def run_trading(args) -> None:
 
     # Initialize strategy agent
     strategies = get_default_strategies()
+    # Add ML meta-strategy
+    ml_strategy = MLPredictionStrategy(
+        model_dir=str(settings.db_path.parent / "models"),
+        retrain_interval=50,
+    )
+    strategies.append(ml_strategy)
     strategy_agent = StrategyAgent(strategies=strategies)
     await strategy_agent.initialize()
 

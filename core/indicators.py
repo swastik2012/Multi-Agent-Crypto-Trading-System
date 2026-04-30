@@ -135,6 +135,59 @@ def compute_stochastic(
     return df
 
 
+def compute_adx(df: pd.DataFrame, period: int = 14) -> pd.DataFrame:
+    """
+    Compute Average Directional Index (ADX) with DI+ and DI-.
+
+    Adds columns: ADX, DI_plus, DI_minus
+    """
+    adx_df = ta.adx(df["high"], df["low"], df["close"], length=period)
+    if adx_df is not None and not adx_df.empty:
+        df["ADX"] = adx_df.iloc[:, 0]
+        df["DI_plus"] = adx_df.iloc[:, 1]
+        df["DI_minus"] = adx_df.iloc[:, 2]
+    return df
+
+
+def compute_ichimoku(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Compute Ichimoku Cloud components.
+
+    Adds columns: ICH_tenkan, ICH_kijun, ICH_senkou_a, ICH_senkou_b
+    """
+    # Tenkan-sen (Conversion Line) — 9-period high+low / 2
+    nine_high = df["high"].rolling(window=9).max()
+    nine_low = df["low"].rolling(window=9).min()
+    df["ICH_tenkan"] = (nine_high + nine_low) / 2
+
+    # Kijun-sen (Base Line) — 26-period high+low / 2
+    twenty_six_high = df["high"].rolling(window=26).max()
+    twenty_six_low = df["low"].rolling(window=26).min()
+    df["ICH_kijun"] = (twenty_six_high + twenty_six_low) / 2
+
+    # Senkou Span A (Leading Span A) — (Tenkan + Kijun) / 2
+    df["ICH_senkou_a"] = (df["ICH_tenkan"] + df["ICH_kijun"]) / 2
+
+    # Senkou Span B (Leading Span B) — 52-period high+low / 2
+    fifty_two_high = df["high"].rolling(window=52).max()
+    fifty_two_low = df["low"].rolling(window=52).min()
+    df["ICH_senkou_b"] = (fifty_two_high + fifty_two_low) / 2
+
+    return df
+
+
+def compute_volume_metrics(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Compute volume analysis metrics.
+
+    Adds columns: VOL_SMA_20, VOL_ratio
+    """
+    df["VOL_SMA_20"] = df["volume"].rolling(window=20).mean()
+    vol_sma = df["VOL_SMA_20"].replace(0, 1)
+    df["VOL_ratio"] = df["volume"] / vol_sma
+    return df
+
+
 def compute_all_indicators(df: pd.DataFrame) -> pd.DataFrame:
     """
     Compute all indicators at once.
@@ -157,6 +210,9 @@ def compute_all_indicators(df: pd.DataFrame) -> pd.DataFrame:
         df = compute_bollinger_bands(df)
         df = compute_atr(df, period=14)
         df = compute_stochastic(df)
+        df = compute_adx(df)
+        df = compute_ichimoku(df)
+        df = compute_volume_metrics(df)
     except Exception as e:
         log.error("Error computing indicators: {}", e)
 
@@ -209,6 +265,21 @@ def get_latest_indicators(df: pd.DataFrame) -> dict:
 
     # Stochastic
     for key in ["STOCH_K", "STOCH_D"]:
+        if key in latest and pd.notna(latest[key]):
+            indicators[key] = latest[key]
+
+    # ADX / DMI
+    for key in ["ADX", "DI_plus", "DI_minus"]:
+        if key in latest and pd.notna(latest[key]):
+            indicators[key] = latest[key]
+
+    # Ichimoku
+    for key in ["ICH_tenkan", "ICH_kijun", "ICH_senkou_a", "ICH_senkou_b"]:
+        if key in latest and pd.notna(latest[key]):
+            indicators[key] = latest[key]
+
+    # Volume metrics
+    for key in ["VOL_SMA_20", "VOL_ratio"]:
         if key in latest and pd.notna(latest[key]):
             indicators[key] = latest[key]
 

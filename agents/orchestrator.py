@@ -25,6 +25,7 @@ from core.portfolio import Portfolio
 from core.risk_manager import RiskManager, RiskAssessment
 from core.strategies import TradeSignal
 from core.sentiment import NewsSentiment
+from core.ml_strategy import MLPredictionStrategy
 from data.storage import Storage
 from config.settings import Settings
 from dashboard.state import DashboardState
@@ -142,6 +143,22 @@ class MasterOrchestrator:
                         self.dash.add_activity("sentiment",
                             f"{emoji} {symbol}: {sent.label} ({sent.overall_score:+.2f})",
                             f"{sent.positive_count}↑ {sent.negative_count}↓ from {sent.news_count} articles")
+
+            # ── Step 4b: ML model training (auto-retrain) ────────────────
+            ml_strategy = None
+            for strat in self.strategy_agent.strategies:
+                if isinstance(strat, MLPredictionStrategy):
+                    ml_strategy = strat
+                    break
+            if ml_strategy:
+                for symbol, snap in snapshots.items():
+                    if snap.ohlcv is not None and len(snap.ohlcv) > 60:
+                        metrics = ml_strategy.train_if_needed(
+                            snap.ohlcv, symbol, self._iteration)
+                        if metrics:
+                            self.dash.add_activity("ml",
+                                f"🤖 ML model trained for {symbol}",
+                                f"Accuracy: {metrics['accuracy']:.1%} on {metrics['total_samples']} samples")
 
             # ── Step 5: Strategy evaluation ──────────────────────────────
             ensemble_signals = await self.strategy_agent.safe_execute({"snapshots": snapshots})
@@ -270,6 +287,13 @@ class MasterOrchestrator:
         except Exception:
             pass
 
+        # Get ML model info if available
+        ml_info = {}
+        for strat in self.strategy_agent.strategies:
+            if isinstance(strat, MLPredictionStrategy):
+                ml_info = strat.get_model_info()
+                break
+
         self.dash.update(
             iteration=self._iteration,
             market_data=market_data,
@@ -284,6 +308,7 @@ class MasterOrchestrator:
             news_feed=self.sentiment_agent.get_news_feed(),
             news_sources=self.sentiment_agent.get_sources_info(),
             learning=self.learning_agent.get_learning_data(),
+            ml_model=ml_info,
         )
 
     # ── Trade Processing ─────────────────────────────────────────────────

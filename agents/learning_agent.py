@@ -412,18 +412,30 @@ class LearningAgent(BaseAgent):
             "trending_up": {
                 "EMA Crossover": 1.3, "MACD Momentum": 1.3,
                 "RSI Mean Reversion": 0.7, "Bollinger Breakout": 0.9,
+                "Ichimoku Cloud": 1.4, "ADX Trend Strength": 1.3,
+                "Volume Spike": 1.1, "Stochastic Cross": 0.7,
+                "ML XGBoost": 1.2,
             },
             "trending_down": {
                 "EMA Crossover": 1.2, "MACD Momentum": 1.1,
                 "RSI Mean Reversion": 0.8, "Bollinger Breakout": 0.9,
+                "Ichimoku Cloud": 1.3, "ADX Trend Strength": 1.2,
+                "Volume Spike": 1.0, "Stochastic Cross": 0.7,
+                "ML XGBoost": 1.2,
             },
             "ranging": {
                 "EMA Crossover": 0.7, "MACD Momentum": 0.8,
                 "RSI Mean Reversion": 1.3, "Bollinger Breakout": 1.3,
+                "Ichimoku Cloud": 0.6, "ADX Trend Strength": 0.5,
+                "Volume Spike": 0.9, "Stochastic Cross": 1.3,
+                "ML XGBoost": 1.1,
             },
             "volatile": {
                 "EMA Crossover": 0.6, "MACD Momentum": 0.7,
                 "RSI Mean Reversion": 1.0, "Bollinger Breakout": 1.2,
+                "Ichimoku Cloud": 0.7, "ADX Trend Strength": 0.8,
+                "Volume Spike": 1.3, "Stochastic Cross": 1.0,
+                "ML XGBoost": 1.0,
             },
         }
 

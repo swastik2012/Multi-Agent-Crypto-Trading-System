@@ -1,6 +1,6 @@
 {
-  "total_trades_analyzed": 0,
-  "last_learn_iteration": 10,
+  "total_trades_analyzed": 21,
+  "last_learn_iteration": 600,
   "performance": {
     "EMA Crossover": {
       "name": "EMA Crossover",
@@ -28,41 +28,41 @@
     },
     "MACD Momentum": {
       "name": "MACD Momentum",
-      "total_trades": 0,
+      "total_trades": 6,
       "winning_trades": 0,
-      "losing_trades": 0,
-      "win_rate": 0,
-      "total_pnl": 0.0,
-      "avg_pnl": 0.0,
-      "avg_hold_time": 0.0,
-      "streak": 0,
-      "ema_score": 50.0
+      "losing_trades": 6,
+      "win_rate": 0.0,
+      "total_pnl": -52.67,
+      "avg_pnl": -8.78,
+      "avg_hold_time": 457.7,
+      "streak": -6,
+      "ema_score": 49.3
     },
     "Bollinger Breakout": {
       "name": "Bollinger Breakout",
-      "total_trades": 0,
-      "winning_trades": 0,
-      "losing_trades": 0,
-      "win_rate": 0,
-      "total_pnl": 0.0,
-      "avg_pnl": 0.0,
-      "avg_hold_time": 0.0,
-      "streak": 0,
-      "ema_score": 50.0
+      "total_trades": 15,
+      "winning_trades": 3,
+      "losing_trades": 12,
+      "win_rate": 20.0,
+      "total_pnl": -153.57,
+      "avg_pnl": -10.24,
+      "avg_hold_time": 2357.3,
+      "streak": 2,
+      "ema_score": 48.8
     }
   },
   "regime": {
-    "label": "trending_down",
-    "confidence": 1.0,
-    "avg_volatility": 0.0008,
-    "trend_strength": -1.0,
-    "description": "Markets are trending downward with EMA alignment"
+    "label": "unknown",
+    "confidence": 0,
+    "avg_volatility": 0,
+    "trend_strength": 0,
+    "description": "Insufficient data"
   },
   "strategy_scores": {
-    "EMA Crossover": 24.263825444285594,
-    "RSI Mean Reversion": 24.78100406197507,
-    "MACD Momentum": 24.54177951725225,
-    "Bollinger Breakout": 24.602570227377072
+    "EMA Crossover": 24.063047385338066,
+    "RSI Mean Reversion": 0,
+    "MACD Momentum": 24.842129817755502,
+    "Bollinger Breakout": 24.79199703692084
   },
-  "saved_at": 1777491489.960347
+  "saved_at": 1777546692.416723
 }

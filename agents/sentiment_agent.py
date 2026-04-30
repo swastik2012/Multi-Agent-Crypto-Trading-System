@@ -33,7 +33,7 @@ class SentimentAgent(BaseAgent):
         self,
         symbols: List[str],
         cryptopanic_key: str = "",
-        cache_ttl: int = 120,
+        cache_ttl: int = 0,  # Fresh news every iteration
     ):
         super().__init__("sentiment")
         self.symbols = symbols
@@ -162,6 +162,30 @@ class SentimentAgent(BaseAgent):
                 "type": "RSS",
                 "url": "https://bitcoinmagazine.com",
                 "description": "Bitcoin-focused news and analysis",
+                "requires_key": False,
+                "status": "active",
+            },
+            {
+                "name": "Decrypt",
+                "type": "RSS",
+                "url": "https://decrypt.co",
+                "description": "Crypto news with Web3 focus",
+                "requires_key": False,
+                "status": "active",
+            },
+            {
+                "name": "BeInCrypto",
+                "type": "RSS",
+                "url": "https://beincrypto.com",
+                "description": "Global crypto market analysis",
+                "requires_key": False,
+                "status": "active",
+            },
+            {
+                "name": "The Block",
+                "type": "RSS",
+                "url": "https://theblock.co",
+                "description": "Institutional crypto research",
                 "requires_key": False,
                 "status": "active",
             },

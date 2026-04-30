@@ -51,6 +51,7 @@ function updateDashboard(data) {
     if (data.news_feed) updateNewsFeed(data.news_feed);
     if (data.news_sources) updateSources(data.news_sources);
     if (data.learning) updateLearning(data.learning);
+    if (data.ml_model) updateMLModel(data.ml_model);
     startCountdown();
 }
 
@@ -606,6 +607,62 @@ function updateLearning(learning) {
             </div>`
         ).join('');
     }
+}
+
+// ── ML Model Info ────────────────────────────────────────────────────────────
+function updateMLModel(ml) {
+    const el = document.getElementById('mlModelInfo');
+    if (!el) return;
+
+    if (!ml.ready) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">🤖</div>ML model warming up — will train on first data...</div>';
+        return;
+    }
+
+    const models = ml.models || {};
+    const symbols = Object.keys(models);
+    if (!symbols.length) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">🤖</div>Training in progress...</div>';
+        return;
+    }
+
+    el.innerHTML = symbols.map(sym => {
+        const m = models[sym];
+        const accuracy = (m.accuracy * 100).toFixed(1);
+        const accColor = m.accuracy >= 0.6 ? 'var(--accent-green)' :
+                        m.accuracy >= 0.5 ? 'var(--accent-yellow)' : 'var(--accent-red)';
+        const topFeats = Object.entries(m.top_features || {}).slice(0, 3)
+            .map(([k,v]) => `${k}: ${(v*100).toFixed(0)}%`).join(' | ');
+
+        const pred = (ml.last_predictions || {})[sym];
+        let predHtml = '';
+        if (pred) {
+            const pAction = pred.action.toUpperCase();
+            const pColor = pred.action === 'buy' ? 'var(--accent-green)' :
+                          pred.action === 'sell' ? 'var(--accent-red)' : 'var(--text-dim)';
+            predHtml = `<div style="margin-top:4px;font-size:11px;">
+                Prediction: <span style="color:${pColor};font-weight:600">${pAction}</span>
+                (${(pred.confidence*100).toFixed(0)}% conf)
+            </div>`;
+        }
+
+        return `
+            <div class="perf-row" style="flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="perf-name" style="width:auto;">${sym.replace('USDT','')}</span>
+                    <span style="font-family:JetBrains Mono;font-size:14px;font-weight:700;color:${accColor}">
+                        ${accuracy}% accuracy
+                    </span>
+                </div>
+                <div style="font-size:10px;color:var(--text-dim);">
+                    ${m.samples} samples | Trained: ${m.trained_at || 'pending'}
+                </div>
+                <div style="font-size:10px;color:var(--text-dim);">
+                    Top features: ${topFeats || 'N/A'}
+                </div>
+                ${predHtml}
+            </div>`;
+    }).join('');
 }
 
 // ── Utilities ───────────────────────────────────────────────────────────────

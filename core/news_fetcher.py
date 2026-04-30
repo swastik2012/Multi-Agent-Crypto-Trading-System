@@ -80,7 +80,7 @@ class NewsFetcher:
         if self._session is None or self._session.closed:
             self._session = aiohttp.ClientSession(
                 timeout=aiohttp.ClientTimeout(total=15),
-                headers={"User-Agent": "MATIS/0.3.0 CryptoTrader"},
+                headers={"User-Agent": "MATIS/0.5.0 CryptoTrader"},
             )
         return self._session
 
@@ -268,6 +268,9 @@ class NewsFetcher:
             ("https://www.coindesk.com/arc/outboundfeeds/rss/", "CoinDesk"),
             ("https://cryptonews.com/news/feed/", "CryptoNews"),
             ("https://bitcoinmagazine.com/feed", "Bitcoin Magazine"),
+            ("https://decrypt.co/feed", "Decrypt"),
+            ("https://beincrypto.com/feed/", "BeInCrypto"),
+            ("https://www.theblock.co/rss.xml", "The Block"),
         ]
 
         items = []

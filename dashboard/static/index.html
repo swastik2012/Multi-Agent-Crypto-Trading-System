@@ -206,6 +206,33 @@
         </div>
     </section>
 
+    <!-- ═══ ML Model Row ══════════════════════════════════════════════════ -->
+    <section class="grid grid-2" style="margin-bottom: 16px;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🤖</span> XGBoost ML Predictions</div>
+            </div>
+            <div id="mlModelInfo">
+                <div class="empty-state">
+                    <div class="icon">🤖</div>
+                    ML model will train on first iteration data...
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">📊</span> Strategy Ensemble (9 total)</div>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.8;">
+                <strong>Rule-Based (8):</strong> EMA Crossover, RSI Mean Reversion, MACD Momentum, Bollinger Breakout,
+                Ichimoku Cloud, ADX Trend, Volume Spike, Stochastic Cross<br>
+                <strong>ML-Based (1):</strong> XGBoost direction predictor trained on 15+ indicator features<br><br>
+                <strong>Ensemble:</strong> Weighted voting combines all 9 strategies. ML strategy weight scales
+                with its accuracy score. Learning Agent dynamically adjusts weights based on live performance.
+            </div>
+        </div>
+    </section>
+
     <!-- ═══ Risk + Trades Row ════════════════════════════════════════════ -->
     <section class="grid grid-2" style="margin-bottom: 16px;">
 
